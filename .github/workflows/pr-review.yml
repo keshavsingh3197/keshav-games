@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout PR
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -30,18 +32,52 @@ jobs:
       - name: Verify Full Production Build
         run: npm run build
 
-      - name: Post Automated PR Review Summary
+      - name: Flag Protected Core File Edits (Maintainer Notice)
+        id: core-check
+        shell: bash
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          CHANGED=$(git diff --name-only "$BASE_SHA"...HEAD || true)
+          CORE_TOUCHED=$(echo "$CHANGED" | grep -E '^(\.github/|scripts/|telemetry-api/|src/portal/|index\.html$|package\.json$|package-lock\.json$|vite\.config\.js$)' || true)
+          if [ -n "$CORE_TOUCHED" ]; then
+            echo "core_touched=true" >> "$GITHUB_OUTPUT"
+            echo "### ⚠️ Maintainer Notice: Core Files Modified" >> "$GITHUB_STEP_SUMMARY"
+            echo "This PR modifies core arcade/workflow files in addition to game content. Review carefully before merging:" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            echo "$CORE_TOUCHED" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "core_touched=false" >> "$GITHUB_OUTPUT"
+            echo "### ✅ Clean Game-Only Contribution" >> "$GITHUB_STEP_SUMMARY"
+            echo "Only game/catalog/doc files were modified — zero core portal, workflow, or validator files touched." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Publish Automated PR Review Summary
         if: always()
+        continue-on-error: true
         uses: actions/github-script@v7
         with:
           script: |
             const status = '${{ job.status }}';
+            const coreTouched = '${{ steps.core-check.outputs.core_touched }}' === 'true';
+            const coreNote = coreTouched
+              ? '\n⚠️ **Maintainer Alert:** This PR also edits core portal, workflow, or validator files — inspect the diff carefully before merging.'
+              : '\n🔒 **Scope Check:** Game/catalog files only (no core portal or workflow files modified).';
+
             const body = status === 'success'
-              ? `✅ **Automated Arcade Check Passed!**\n\n- Catalog schema, country code & username-only social links verified\n- Security scan passed (zero forbidden URLs or unsafe patterns)\n- Production Vite build succeeded cleanly\n\nMaintainer review checklist: \`.agent/skills/review-game-pr/SKILL.md\`.`
+              ? `✅ **Automated Arcade Check Passed!**\n\n- Catalog schema, country code & username-only social links verified\n- Security scan passed (zero forbidden URLs or unsafe patterns)\n- Production Vite build succeeded cleanly${coreNote}\n\nMaintainer review checklist: \`.agent/skills/review-game-pr/SKILL.md\`.`
               : `❌ **Automated Arcade Check Failed.** Please inspect the workflow logs, fix any validation or build errors (\`npm run validate && npm run build\`), and push an update.`;
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              body
-            });
+
+            await core.summary.addRaw(`\n${body}\n`).write();
+
+            // External fork PRs receive a read-only token, so gracefully skip comment posting on 403
+            try {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body
+              });
+            } catch (err) {
+              core.info(`Skipped PR comment (expected for external fork read-only token): ${err.message}`);
+            }

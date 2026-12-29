@@ -1,0 +1,11 @@
+# Default maintainer review for all community game PRs
+* @keshavsingh3197
+
+# Core portal, workflows, security validator & telemetry backend
+/.github/ @keshavsingh3197
+/scripts/ @keshavsingh3197
+/src/portal/ @keshavsingh3197
+/telemetry-api/ @keshavsingh3197
+/index.html @keshavsingh3197
+/package.json @keshavsingh3197
+/vite.config.js @keshavsingh3197
