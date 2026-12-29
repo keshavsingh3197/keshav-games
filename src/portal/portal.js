@@ -398,6 +398,28 @@ document.addEventListener('click', async (e) => {
     return;
   }
 
+  if (e.target.id === 'btn-copy-ai-prompt') {
+    const mode = document.getElementById('skill-format-select')?.value || 'html-dropin';
+    const prompts = {
+      'html-dropin':
+        'Use the build-arcade-game SKILL.md for keshavsingh3197/keshav-games. I choose Option 1: Easy 1-File HTML Web Page (single self-contained index.html in public/community/<slug>/index.html, zero Node/build tools needed). Ask me for my game idea, then let me review before creating the PR entry with my country code and social usernames only.',
+      'vite-3d':
+        'Use the build-arcade-game SKILL.md for keshavsingh3197/keshav-games. I choose Option 2: Pro Modular 3D Game (Vite + Three.js under play/<slug>/). Ask me for my 3D game idea, self-test visually, and let me review before PR submission.',
+      improve:
+        'Use the build-arcade-game SKILL.md for keshavsingh3197/keshav-games. I choose Option 3: Improve an Existing Arcade Game (such as Hakone Drift 3D). Ask me what feature, track, car, or fix I want to add, then let me review before opening a PR.',
+      standalone:
+        'Use the build-arcade-game SKILL.md for keshavsingh3197/keshav-games. I choose Option 4: Standalone Local HTML Preview Only. Give me ONE single self-contained HTML file I can open directly in my browser to play and review first before deciding whether to share via GitHub PR.'
+    };
+    const text = prompts[mode] || prompts['html-dropin'];
+    navigator.clipboard?.writeText(text).then(() => {
+      e.target.textContent = '✓ Prompt Copied!';
+      setTimeout(() => { e.target.textContent = '📋 Copy AI Prompt'; }, 2200);
+    }).catch(() => {
+      window.prompt('Copy this prompt into Antigravity, Cursor, ChatGPT, Gemini, or Claude:', text);
+    });
+    return;
+  }
+
   if (e.target.id === 'btn-open-contrib-guide') {
     openContributeModal();
     return;

@@ -47,15 +47,31 @@
         </p>
       </div>
       <div class="cb-actions">
-        <a href="/skills/build-arcade-game-SKILL.md" download="build-arcade-game-SKILL.md" class="btn-gold">
-          ⬇ Download AI Skill (SKILL.md)
-        </a>
-        <a href="https://github.com/keshavsingh3197/keshav-games" target="_blank" rel="noopener" class="btn-outline">
-          🚀 Fork &amp; Submit PR on GitHub
-        </a>
-        <button id="btn-open-contrib-guide" class="btn-ghost">
-          📖 How to Contribute (Easy HTML &amp; 3D)
-        </button>
+        <div class="cb-format-picker">
+          <label for="skill-format-select" class="cb-format-label">Choose Build Mode:</label>
+          <select id="skill-format-select" class="country-select" style="width:100%;" aria-label="Choose game build format">
+            <option value="html-dropin">🌐 Easy 1-File HTML Web Page (No Setup Needed)</option>
+            <option value="vite-3d">🎮 Pro Modular 3D Game (Vite + Three.js)</option>
+            <option value="improve">🛠️ Improve an Existing Game (e.g. Hakone Drift 3D)</option>
+            <option value="standalone">🧪 Standalone HTML Preview Only (Try Locally First)</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <a href="/skills/build-arcade-game-SKILL.md" download="build-arcade-game-SKILL.md" class="btn-gold" style="flex:1;">
+            ⬇ Download SKILL.md
+          </a>
+          <button id="btn-copy-ai-prompt" class="btn-outline" style="flex:1;" type="button">
+            📋 Copy AI Prompt
+          </button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <a href="https://github.com/keshavsingh3197/keshav-games" target="_blank" rel="noopener" class="btn-ghost" style="flex:1;">
+            🚀 Fork &amp; Submit PR
+          </a>
+          <button id="btn-open-contrib-guide" class="btn-ghost" style="flex:1;" type="button">
+            📖 Easy HTML &amp; 3D Guide
+          </button>
+        </div>
       </div>
     </section>
 
