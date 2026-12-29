@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="google-adsense-account" content="ca-pub-7890828429175364" />
+  <meta name="description" content="Play Hakone Drift 3D free in your browser — Japan mountain sunset supercar racing with Spacebar drift, Nitro boost, AI rivals and slow-mo crash damage." />
+  <title>HAKONE DRIFT 3D — Keshav Games Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/style.css" />
+  <style>
+    .arcade-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: #f7c355;
+      background: rgba(12, 14, 22, 0.78);
+      border: 1px solid rgba(247, 195, 85, 0.35);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      transition: all 0.15s;
+    }
+    .arcade-back-link:hover {
+      background: rgba(247, 195, 85, 0.18);
+      border-color: #f7c355;
+    }
+    .title-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+    .title-top-row .title-badge { margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Dynamic screen effects -->
+    <div id="speed-lines"></div>
+    <div id="damage-flash"></div>
+    <div id="slowmo-vignette"></div>
+
+    <!-- Top-Left Race Telemetry -->
+    <div id="hud-top-left" class="hud-element hidden">
+      <div class="race-pill pos-pill">
+        <span class="pill-label">POS</span>
+        <span id="hud-pos" class="pill-value">1<span class="pill-sub">/4</span></span>
+      </div>
+      <div class="race-pill">
+        <span class="pill-label">LAP</span>
+        <span id="hud-lap" class="pill-value">1<span class="pill-sub">/3</span></span>
+      </div>
+      <div class="race-pill time-pill">
+        <span class="pill-label">TIME</span>
+        <span id="hud-time" class="pill-value mono">00:00.0</span>
+      </div>
+    </div>
+
+    <!-- Top-Right Quick Controls -->
+    <div id="hud-top-right" class="hud-element hidden">
+      <a href="/" class="arcade-back-link" title="Back to Keshav Arcade">← ARCADE</a>
+      <button id="btn-sound" class="icon-btn" title="Toggle Sound (M)">🔊 SFX</button>
+      <button id="btn-music" class="icon-btn" title="Toggle Synthwave Beat (B)">🎵 BEAT</button>
+      <button id="btn-cam" class="icon-btn" title="Change Camera (C)">🎥 CHASE</button>
+      <button id="btn-menu" class="icon-btn" title="Garage / Menu (Esc)">⚙ MENU</button>
+    </div>
+
+    <!-- Center Countdown / Event Banner -->
+    <div id="center-banner" class="hidden">
+      <div id="countdown-num">3</div>
+    </div>
+
+    <!-- Drift Score Pop -->
+    <div id="drift-banner" class="hidden">
+      <div class="drift-tag">DRIFT <span id="drift-mult">×1</span></div>
+      <div id="drift-current">+0</div>
+    </div>
+
+    <!-- Slow-Mo Impact Callout -->
+    <div id="impact-callout" class="hidden">
+      <div id="impact-title">HEAVY IMPACT</div>
+      <div id="impact-sub">SLOW-MO DAMAGE</div>
+    </div>
+
+    <!-- Bottom-Left Circular Minimap + Zone Name -->
+    <div id="hud-bottom-left" class="hud-element hidden">
+      <div class="minimap-shell">
+        <canvas id="minimap-canvas" width="164" height="164"></canvas>
+      </div>
+      <div id="zone-label">FUJI OVERLOOK</div>
+    </div>
+
+    <!-- Bottom-Center Controls Bar -->
+    <div id="hud-controls" class="hud-element hidden">
+      <span class="ctrl-item"><kbd>W</kbd> GAS</span>
+      <span class="ctrl-item"><kbd>A</kbd><kbd>D</kbd> STEER</span>
+      <span class="ctrl-item"><kbd>S</kbd> BRAKE</span>
+      <span class="ctrl-item"><kbd>SPACE</kbd> DRIFT</span>
+      <span class="ctrl-item"><kbd>SHIFT</kbd> NITRO</span>
+      <span class="ctrl-item"><kbd>C</kbd> CAM</span>
+    </div>
+
+    <!-- Bottom-Right Speedometer + RPM + Nitro + Damage -->
+    <div id="hud-bottom-right" class="hud-element hidden">
+      <div class="speed-cluster">
+        <div class="gear-col">
+          <div id="hud-gear" class="gear-badge">1</div>
+          <div class="unit-label">KM/H</div>
+        </div>
+        <div id="hud-speed" class="speed-num">000</div>
+      </div>
+
+      <div id="rpm-bar" class="rpm-bar"></div>
+
+      <div class="nitro-row">
+        <span class="bar-label">NITRO</span>
+        <div class="nitro-track">
+          <div id="nitro-fill" class="nitro-fill" style="width: 45%"></div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <span id="hud-pts">0 PTS</span>
+        <span id="hud-dmg">DMG 0%</span>
+      </div>
+    </div>
+
+    <!-- Title / Garage Overlay -->
+    <div id="title-overlay">
+      <div class="title-card">
+        <div class="title-top-row">
+          <div class="title-badge">箱根スカイライン · JAPAN TOUGE</div>
+          <a href="/" class="arcade-back-link">← ALL GAMES</a>
+        </div>
+        <h1 class="game-title">HAKONE <span>DRIFT</span></h1>
+        <p class="game-subtitle">
+          High-speed sunset mountain highway racing with Spacebar drift, nitro boost, AI rivals &amp; slow-mo impact damage.
+        </p>
+
+        <div class="selector-section">
+          <div class="section-label">SELECT SUPERCAR</div>
+          <div class="car-grid" id="car-selector">
+            <button class="car-option active" data-car="gold">
+              <span class="swatch" style="background: linear-gradient(135deg, #f3b544, #b56c12)"></span>
+              <span class="car-info">
+                <strong>KUROGANE GT-R</strong>
+                <small>Sunset Gold · Balanced Drift</small>
+              </span>
+            </button>
+            <button class="car-option" data-car="crimson">
+              <span class="swatch" style="background: linear-gradient(135deg, #ff334b, #940b1d)"></span>
+              <span class="car-info">
+                <strong>SAKURA V10</strong>
+                <small>Crimson Red · Top Speed</small>
+              </span>
+            </button>
+            <button class="car-option" data-car="cobalt">
+              <span class="swatch" style="background: linear-gradient(135deg, #3399ff, #0a3c8f)"></span>
+              <span class="car-info">
+                <strong>FUJIN APEX</strong>
+                <small>Cobalt Blue · Razor Grip</small>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mode-row">
+          <button id="btn-start-race" class="primary-btn">🏁 START 3-LAP RACE</button>
+          <button id="btn-start-free" class="secondary-btn">🌄 FREE ROAM</button>
+        </div>
+
+        <div class="title-hints">
+          <span><kbd>W/↑</kbd> Accelerate</span>
+          <span><kbd>A/D</kbd> Steer</span>
+          <span><kbd>SPACE</kbd> Drift</span>
+          <span><kbd>SHIFT</kbd> Nitro</span>
+          <span><kbd>C</kbd> Camera</span>
+          <span><kbd>R</kbd> Reset</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Race Finish Overlay -->
+    <div id="finish-overlay" class="hidden">
+      <div class="finish-card">
+        <div class="title-badge">RACE COMPLETE · 箱根</div>
+        <h2 id="finish-rank" class="finish-rank">1ST PLACE</h2>
+        <div class="finish-stats">
+          <div class="f-stat"><span>TOTAL TIME</span><strong id="finish-time">00:00.0</strong></div>
+          <div class="f-stat"><span>DRIFT SCORE</span><strong id="finish-pts">0 PTS</strong></div>
+          <div class="f-stat"><span>TOP SPEED</span><strong id="finish-topspeed">0 KM/H</strong></div>
+          <div class="f-stat"><span>DAMAGE</span><strong id="finish-dmg">0%</strong></div>
+        </div>
+        <div class="mode-row">
+          <button id="btn-race-again" class="primary-btn">🔁 RACE AGAIN</button>
+          <button id="btn-back-garage" class="secondary-btn">🏎 GARAGE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

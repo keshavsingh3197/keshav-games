@@ -1,0 +1,693 @@
+:root {
+  --accent: #ff542e;
+  --accent-gold: #f5b642;
+  --accent-cyan: #24d8ff;
+  --glass: rgba(12, 14, 22, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --text: #f7f8fc;
+  --muted: rgba(235, 238, 250, 0.68);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body, #app {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #171625;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--text);
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Screen Overlays & VFX */
+#speed-lines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    repeating-conic-gradient(
+      from 0deg at 50% 50%,
+      rgba(255, 240, 210, 0) 0deg 8deg,
+      rgba(255, 240, 210, 0.12) 8deg 8.6deg,
+      rgba(255, 240, 210, 0) 8.6deg 14deg
+    );
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 48%, black 88%);
+  mask-image: radial-gradient(circle at 50% 50%, transparent 48%, black 88%);
+  transition: opacity 0.15s ease;
+  z-index: 4;
+}
+
+#damage-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(255, 50, 20, 0.6) 100%);
+  transition: opacity 0.12s ease-out;
+  z-index: 6;
+}
+
+#slowmo-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: inset 0 0 130px 45px rgba(255, 92, 24, 0.45);
+  background: radial-gradient(circle at 50% 50%, rgba(255, 160, 60, 0.04) 40%, rgba(10, 8, 18, 0.55) 100%);
+  transition: opacity 0.18s ease;
+  z-index: 5;
+}
+
+.hud-element {
+  position: fixed;
+  z-index: 10;
+}
+
+/* Top-left telemetry */
+#hud-top-left {
+  top: 20px;
+  left: 24px;
+  display: flex;
+  gap: 10px;
+}
+
+.race-pill {
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  min-width: 78px;
+}
+
+.pos-pill {
+  border-left: 3px solid var(--accent-gold);
+}
+
+.pill-label {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.pill-value {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.1;
+}
+
+.pill-value.mono {
+  font-variant-numeric: tabular-nums;
+  font-style: normal;
+  font-size: 21px;
+  padding-top: 2px;
+}
+
+.pill-sub {
+  font-size: 13px;
+  color: var(--muted);
+  font-style: normal;
+  margin-left: 2px;
+}
+
+/* Top-right controls */
+#hud-top-right {
+  top: 20px;
+  right: 24px;
+  display: flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.15s, background 0.15s;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent-gold);
+  background: rgba(25, 28, 42, 0.9);
+  transform: translateY(-1px);
+}
+
+.icon-btn.muted {
+  opacity: 0.55;
+}
+
+/* Countdown banner */
+#center-banner {
+  position: fixed;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  pointer-events: none;
+}
+
+#countdown-num {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 112px;
+  font-weight: 700;
+  font-style: italic;
+  color: #ffffff;
+  text-shadow: 0 8px 34px rgba(0, 0, 0, 0.65), 0 0 36px rgba(255, 110, 48, 0.55);
+  animation: popScale 0.45s cubic-bezier(0.2, 1.4, 0.3, 1);
+}
+
+@keyframes popScale {
+  0% { transform: scale(1.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Drift Score Banner */
+#drift-banner {
+  position: fixed;
+  top: 15%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  text-align: center;
+  pointer-events: none;
+}
+
+.drift-tag {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--accent-gold);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+
+#drift-mult {
+  background: var(--accent);
+  color: #fff;
+  padding: 1px 7px;
+  border-radius: 4px;
+  margin-left: 4px;
+  letter-spacing: 1px;
+}
+
+#drift-current {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 40px;
+  font-weight: 700;
+  font-style: italic;
+  color: #fff;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.8), 0 0 18px rgba(245, 182, 66, 0.6);
+  line-height: 1.05;
+}
+
+/* Slow-Mo Impact Banner */
+#impact-callout {
+  position: fixed;
+  top: 32%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  z-index: 14;
+}
+
+#impact-title {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 42px;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 3px;
+  color: #ff6e3a;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.9), 0 0 25px rgba(255, 84, 46, 0.7);
+}
+
+#impact-sub {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 13px;
+  letter-spacing: 4px;
+  color: #ffe3cc;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+/* Bottom-Left Minimap */
+#hud-bottom-left {
+  bottom: 22px;
+  left: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.minimap-shell {
+  width: 164px;
+  height: 164px;
+  border-radius: 50%;
+  background: rgba(11, 14, 24, 0.78);
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  backdrop-filter: blur(8px);
+}
+
+#zone-label {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  color: #f3f4fa;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+/* Bottom-Center Controls */
+#hud-controls {
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  background: rgba(12, 14, 22, 0.58);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9px;
+  padding: 7px 14px;
+}
+
+.ctrl-item {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: rgba(240, 243, 255, 0.85);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+kbd {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* Bottom-Right Speedometer Cluster (matching Hakone Skyline layout) */
+#hud-bottom-right {
+  bottom: 22px;
+  right: 28px;
+  width: 246px;
+  text-align: right;
+}
+
+.speed-cluster {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.gear-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 8px;
+}
+
+.gear-badge {
+  width: 34px;
+  height: 36px;
+  background: #e5392a;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  font-style: italic;
+  box-shadow: 0 4px 16px rgba(229, 57, 42, 0.55);
+}
+
+.unit-label {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: rgba(255, 255, 255, 0.82);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+
+.speed-num {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 76px;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 0.88;
+  letter-spacing: -2px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+}
+
+.rpm-bar {
+  display: flex;
+  gap: 3px;
+  height: 11px;
+  margin-bottom: 8px;
+}
+
+.rpm-seg {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.18);
+  transform: skewX(-18deg);
+  border-radius: 1px;
+  transition: background 0.05s;
+}
+
+.rpm-seg.lit {
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
+}
+
+.rpm-seg.lit.warn {
+  background: var(--accent-gold);
+  box-shadow: 0 0 8px rgba(245, 182, 66, 0.7);
+}
+
+.rpm-seg.lit.red {
+  background: #ff2b2b;
+  box-shadow: 0 0 10px rgba(255, 43, 43, 0.9);
+}
+
+.nitro-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.bar-label {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: var(--accent-cyan);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+
+.nitro-track {
+  flex: 1;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  overflow: hidden;
+  transform: skewX(-18deg);
+}
+
+.nitro-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #009dff, #42f5ff);
+  box-shadow: 0 0 12px rgba(36, 216, 255, 0.8);
+  transition: width 0.08s linear;
+}
+
+.stats-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+#hud-dmg.damaged {
+  color: #ff6a3d;
+}
+
+/* Title & Finish Overlays */
+#title-overlay, #finish-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  padding: 40px;
+  background: linear-gradient(90deg, rgba(10, 11, 20, 0.84) 0%, rgba(10, 11, 20, 0.42) 48%, rgba(10, 11, 20, 0.12) 100%);
+}
+
+#finish-overlay {
+  justify-content: center;
+  background: rgba(10, 11, 20, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.title-card, .finish-card {
+  width: 470px;
+  max-width: 100%;
+  background: rgba(13, 15, 26, 0.82);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  padding: 30px 28px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.finish-card {
+  width: 460px;
+  text-align: center;
+}
+
+.title-badge {
+  display: inline-block;
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  color: var(--accent-gold);
+  background: rgba(245, 182, 66, 0.14);
+  border: 1px solid rgba(245, 182, 66, 0.35);
+  border-radius: 999px;
+  padding: 4px 12px;
+  margin-bottom: 12px;
+}
+
+.game-title {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 52px;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 0.98;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.game-title span {
+  color: var(--accent);
+}
+
+.game-subtitle {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-bottom: 22px;
+}
+
+.section-label {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.car-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.car-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.car-option:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.car-option.active {
+  background: rgba(255, 84, 46, 0.16);
+  border-color: var(--accent);
+  box-shadow: 0 0 18px rgba(255, 84, 46, 0.25);
+}
+
+.swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  flex-shrink: 0;
+}
+
+.car-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.car-info strong {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+.car-info small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.mode-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.primary-btn, .secondary-btn {
+  flex: 1;
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 13px 16px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.15s, background 0.15s;
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #ff6430, #e1262c);
+  color: #fff;
+  box-shadow: 0 8px 26px rgba(235, 55, 42, 0.45);
+}
+
+.primary-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(235, 55, 42, 0.62);
+}
+
+.secondary-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(-1px);
+}
+
+.title-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  font-size: 12px;
+  color: var(--muted);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 14px;
+}
+
+.finish-rank {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 48px;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--accent-gold);
+  margin-bottom: 18px;
+  text-shadow: 0 0 26px rgba(245, 182, 66, 0.55);
+}
+
+.finish-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.f-stat {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.f-stat span {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+}
+
+.f-stat strong {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 22px;
+  color: #fff;
+}
+
+@media (max-width: 820px) {
+  #hud-controls { display: none; }
+  .speed-num { font-size: 56px; }
+  .minimap-shell { width: 120px; height: 120px; }
+}

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://games.keshavsingh.in/sitemap.xml
