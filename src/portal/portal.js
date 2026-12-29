@@ -6,7 +6,8 @@ import {
   getCreatorAvatar,
   getStarredSlugs,
   toggleStar,
-  trackEvent
+  trackEvent,
+  trackWebsiteVisit
 } from './telemetry.js';
 
 const heroEl = document.getElementById('hero-spotlight');
@@ -191,12 +192,17 @@ function renderLeaderboards() {
 
   telemetryStatusEl.innerHTML =
     latestStats.mode === 'mongodb'
-      ? `<span class="status-dot live"></span> <strong>Live Global MongoDB Telemetry Connected</strong> — real-time views, plays, stars &amp; country rankings.`
-      : `<span class="status-dot"></span> <span>Local session counters active (plays &amp; stars update as you test). Connect <code>telemetry-api/</code> with MongoDB Atlas via <code>VITE_TELEMETRY_API_URL</code> for live global counts without exposing credentials.</span>`;
+      ? `<span class="status-dot live"></span> <strong>Live Global MongoDB Telemetry Active</strong> — synced securely via <code>id.keshavsingh.in</code> (zero frontend DB credentials).`
+      : `<span class="status-dot"></span> <span>Local session counters active — syncs automatically with <code>id.keshavsingh.in</code> MongoDB API once deployed.</span>`;
 
-  // 1. Top Performing Games (filtered by country if selected)
+  // 1. Top Performing Games (matches creator country OR has player activity from that country)
   const rankedGames = GAMES_CATALOG.filter((g) => g.status === 'live')
-    .filter((g) => activeCountry === 'ALL' || (g.creator?.country || '').toUpperCase() === activeCountry)
+    .filter(
+      (g) =>
+        activeCountry === 'ALL' ||
+        (g.creator?.country || '').toUpperCase() === activeCountry ||
+        getGameStat(g.slug).score > 0
+    )
     .map((g) => ({ game: g, stat: getGameStat(g.slug) }))
     .sort((a, b) => b.stat.score - a.stat.score);
 
@@ -274,10 +280,11 @@ function renderLeaderboards() {
   lbCountriesEl.innerHTML = latestStats.countries
     .map((row) => {
       const c = getCountryDisplay(row.country);
+      const gamesBadge = row.games ? `${row.games} game${row.games === 1 ? '' : 's'} · ` : '';
       return `
         <button class="country-chip" data-pick-country="${row.country}">
           <span>${c.flag} <strong>${c.name}</strong></span>
-          <span style="color:#9ea8c4;">${row.games} game${row.games === 1 ? '' : 's'} · ▶ ${row.plays} · ⭐ ${row.stars}</span>
+          <span style="color:#9ea8c4;">${gamesBadge}▶ ${row.plays} · 👁 ${row.views} · ⭐ ${row.stars}</span>
         </button>
       `;
     })
@@ -411,8 +418,9 @@ searchEl.addEventListener('input', () => {
   renderGrid();
 });
 
-// Record portal page view on flagship live games & initialize UI!
+// Record portal visit & flagship game view, then hydrate live leaderboards
 renderGenres();
+trackWebsiteVisit('/');
 trackEvent('hakone-drift', 'view').finally(() => {
   refreshTelemetry();
 });

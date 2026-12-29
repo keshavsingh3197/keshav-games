@@ -38,7 +38,7 @@ jobs:
         run: |
           BASE_SHA="${{ github.event.pull_request.base.sha }}"
           CHANGED=$(git diff --name-only "$BASE_SHA"...HEAD || true)
-          CORE_TOUCHED=$(echo "$CHANGED" | grep -E '^(\.github/|scripts/|telemetry-api/|src/portal/|index\.html$|package\.json$|package-lock\.json$|vite\.config\.js$)' || true)
+          CORE_TOUCHED=$(echo "$CHANGED" | grep -E '^(\.github/|scripts/|src/portal/|index\.html$|package\.json$|package-lock\.json$|vite\.config\.js$)' || true)
           if [ -n "$CORE_TOUCHED" ]; then
             echo "core_touched=true" >> "$GITHUB_OUTPUT"
             echo "### ⚠️ Maintainer Notice: Core Files Modified" >> "$GITHUB_STEP_SUMMARY"

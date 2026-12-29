@@ -11,6 +11,13 @@ import {
 } from './physics.js';
 import { createAudioEngine } from './audio.js';
 import { createMinimap } from './minimap.js';
+import { trackEvent, trackWebsiteVisit } from '../../../src/portal/telemetry.js';
+
+// Record direct game-page visit & play beacon cleanly via central Admin API (id.keshavsingh.in)
+if (!new URLSearchParams(window.location.search).has('demo')) {
+  trackWebsiteVisit('/play/hakone-drift/');
+  trackEvent('hakone-drift', 'play');
+}
 
 // --- DOM Elements ---
 const canvas = document.getElementById('game-canvas');
