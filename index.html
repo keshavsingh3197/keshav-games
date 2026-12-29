@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-adsense-account" content="ca-pub-7890828429175364" />
-  <meta name="description" content="Keshav 3D Games Arcade (games.keshavsingh.in) — Play free instant 3D WebGL browser games including Hakone Drift 3D mountain supercar racer, Action RPGs, and Indian street games with zero downloads." />
-  <title>Keshav Games Arcade — Free Instant 3D Browser Games</title>
+  <meta name="description" content="Keshav Games Arcade (games.keshavsingh.in) — Play free instant 3D WebGL browser games worldwide, climb Today/Weekly/Monthly & Country-wise leaderboards, download our AI Game Builder Skill, and submit your own game via GitHub PR!" />
+  <title>Keshav Games Arcade — Open-Source 3D Browser Games &amp; Global Creator Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/src/portal/portal.css" />
 </head>
 <body>
@@ -19,10 +19,13 @@
         <span class="brand-text">KESHAV <span>GAMES</span></span>
       </a>
       <nav class="eco-nav">
+        <a href="#games-section">Games</a>
+        <a href="#leaderboards">Leaderboards</a>
+        <a href="#contribute" class="nav-cta">+ Submit Game</a>
         <a href="https://keshavsingh.in/" target="_blank" rel="noopener">Hub</a>
-        <a href="https://katha.keshavsingh.in/" target="_blank" rel="noopener">3D Katha</a>
-        <a href="https://panchang.keshavsingh.in/" target="_blank" rel="noopener">Panchang</a>
-        <a href="https://studio.keshavsingh.in/" target="_blank" rel="noopener">AnimStudio</a>
+        <span class="nav-divider"></span>
+        <a href="https://github.com/keshavsingh3197/keshav-games" target="_blank" rel="noopener" class="social-pill" title="Open-Source GitHub Repository">GH Repo</a>
+        <a href="https://www.youtube.com/@keshavsinghworld" target="_blank" rel="noopener" class="social-pill yt" title="KeshavSinghWorld on YouTube">YT Channel</a>
       </nav>
     </div>
   </header>
@@ -31,55 +34,121 @@
     <!-- Hero Featured Spotlight -->
     <section id="hero-spotlight" class="hero"></section>
 
-    <!-- Filter & Search Bar -->
-    <section class="catalog-toolbar">
-      <div class="toolbar-left">
-        <h2 class="section-heading">All 3D Browser Games</h2>
-        <div id="genre-pills" class="genre-pills"></div>
+    <!-- Open-Source AI Contribution & Skill Download Banner -->
+    <section id="contribute" class="contribute-banner">
+      <div class="cb-left">
+        <div class="cb-eyebrow">🌍 OPEN-SOURCE GLOBAL GAME CREATORS</div>
+        <h2>Build a Browser Game With AI &amp; Get Featured Under Your Name!</h2>
+        <p>
+          Want to improve <strong>Hakone Drift 3D</strong> or publish your own 2D/3D HTML game? Download our exact
+          <strong>AI Game-Builder Skill (<code>SKILL.md</code>)</strong>, build in Easy 1-File HTML or Modular Three.js,
+          and open a Pull Request. Once reviewed &amp; merged, your game goes live worldwide with your
+          <strong>avatar, country flag, verified GitHub/YouTube/Social handles</strong>, and leaderboard ranking!
+        </p>
       </div>
-      <div class="search-box">
-        <input id="game-search" type="search" placeholder="Search games, genres, drift, RPG..." autocomplete="off" />
+      <div class="cb-actions">
+        <a href="/skills/build-arcade-game-SKILL.md" download="build-arcade-game-SKILL.md" class="btn-gold">
+          ⬇ Download AI Skill (SKILL.md)
+        </a>
+        <a href="https://github.com/keshavsingh3197/keshav-games" target="_blank" rel="noopener" class="btn-outline">
+          🚀 Fork &amp; Submit PR on GitHub
+        </a>
+        <button id="btn-open-contrib-guide" class="btn-ghost">
+          📖 How to Contribute (Easy HTML &amp; 3D)
+        </button>
       </div>
     </section>
 
-    <!-- Dynamic Game Cards Grid -->
+    <!-- All Games Toolbar & Grid -->
+    <section id="games-section" class="catalog-toolbar">
+      <div class="toolbar-left">
+        <h2 class="section-heading">Explore Browser Games</h2>
+        <div id="genre-pills" class="genre-pills"></div>
+      </div>
+      <div class="search-box">
+        <input id="game-search" type="search" placeholder="Search games, creators, country, drift..." autocomplete="off" />
+      </div>
+    </section>
+
     <section id="games-grid" class="games-grid"></section>
 
-    <!-- Editorial Guide & Ecosystem Info (Clean, People-First & AdSense-Friendly) -->
+    <!-- Global & Country-Wise Top Performers Leaderboard -->
+    <section id="leaderboards" class="leaderboard-section">
+      <div class="lb-header">
+        <div>
+          <span class="pill-badge">🏆 INTERNATIONAL PERFORMERS</span>
+          <h2 class="section-heading">Top Games, Creators &amp; Country Rankings</h2>
+        </div>
+        <div class="lb-controls">
+          <div id="range-tabs" class="range-tabs" role="tablist">
+            <button class="range-btn" data-range="today">Today</button>
+            <button class="range-btn" data-range="week">Weekly</button>
+            <button class="range-btn" data-range="month">Monthly</button>
+            <button class="range-btn active" data-range="all">All Time</button>
+          </div>
+          <select id="country-filter" class="country-select" aria-label="Filter leaderboard by country">
+            <option value="ALL">🌍 All Countries</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="telemetry-status" class="telemetry-status"></div>
+
+      <div class="lb-grid">
+        <div class="lb-card">
+          <div class="lb-card-head">
+            <h3>🔥 Top Performing Games</h3>
+            <span id="lb-range-label" class="lb-sub">All Time · Global</span>
+          </div>
+          <div id="lb-games-list" class="lb-list"></div>
+        </div>
+
+        <div class="lb-card">
+          <div class="lb-card-head">
+            <h3>🌟 Top Creators &amp; Countries</h3>
+            <span class="lb-sub">Verified Open-Source Builders</span>
+          </div>
+          <div id="lb-creators-list" class="lb-list"></div>
+          <div class="country-rollup-wrap">
+            <h4>🌍 Activity by Country</h4>
+            <div id="lb-countries-list" class="country-chips"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Guide & Safety Policy (AdSense & SEO Friendly) -->
     <section class="editorial-section">
       <div class="editorial-grid">
         <article class="ed-card">
-          <h3>Instant 3D WebGL Play — Zero Downloads</h3>
+          <h3>Instant 3D &amp; HTML5 Play — Zero Downloads</h3>
           <p>
-            Every game on <strong>Keshav Games Arcade</strong> runs directly inside Chrome, Edge, Safari, or Firefox
-            using hardware-accelerated 3D WebGL graphics and procedural Web Audio sound engines. There are no massive
-            installers, no app store wait times, and no sign-up walls—just click <em>Play Now</em> and jump straight
-            into 60 FPS gameplay.
+            Every game on <strong>Keshav Games Arcade</strong> runs right inside your browser using WebGL, Three.js,
+            HTML5 Canvas, and Web Audio API. No giant installers, no paywalls, and no account required—click
+            <em>Play</em> and start driving, drifting, or competing immediately from any country.
           </p>
         </article>
         <article class="ed-card">
-          <h3>Built for Smooth Racing, Drifting &amp; Exploration</h3>
+          <h3>Two Easy Formats for Contributors</h3>
           <p>
-            In our flagship title <strong>Hakone Drift 3D</strong>, hold <kbd>Space</kbd> while turning at high speed
-            to initiate controlled tail-out drifts across wide Japanese mountain bends, chain drift multipliers up to
-            <code>×5</code> to refill your cyan Nitro bar, and unleash <kbd>Shift</kbd> on straightaways overlooking
-            Mount Fuji. Switch between Chase, Wide, and Hood cameras anytime with <kbd>C</kbd>.
+            Whether you generated a single self-contained <code>index.html</code> game with ChatGPT/Claude/Gemini or
+            built a modular Vite + Three.js 3D world using our downloadable <code>SKILL.md</code>, simply fork
+            <code>keshavsingh3197/keshav-games</code>, add your catalog card, and open a Pull Request.
           </p>
         </article>
         <article class="ed-card">
-          <h3>Part of the Keshav Singh Ecosystem</h3>
+          <h3>Verified Safe Profiles &amp; Automated PR Review</h3>
           <p>
-            Explore our connected family-friendly apps across the network: watch dynamic 3D devotional storytelling on
-            <a href="https://katha.keshavsingh.in/">katha.keshavsingh.in</a>, check daily Vedic timings and Ekadashi
-            vrat calendars on <a href="https://panchang.keshavsingh.in/">panchang.keshavsingh.in</a>, or discover all
-            student and creator tools at <a href="https://keshavsingh.in/">keshavsingh.in</a>.
+            To keep the arcade fast and safe for every player worldwide, every Pull Request passes automated security
+            validation. Arbitrary promotional links are blocked—creators are credited strictly via verified usernames
+            for <strong>GitHub, YouTube, Instagram, Facebook, and X</strong> alongside their country flag.
           </p>
         </article>
       </div>
     </section>
   </main>
 
-  <!-- Quick Details / Controls Modal -->
+  <!-- Reusable Info / Contribute Guide Modal -->
   <div id="info-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <button id="modal-close" class="modal-close" aria-label="Close">✕</button>
@@ -91,9 +160,10 @@
     <div class="container footer-inner">
       <span>© 2026 Keshav Games Arcade · <strong>games.keshavsingh.in</strong></span>
       <div class="footer-links">
-        <a href="https://keshavsingh.in/">Main Hub</a>
-        <a href="https://katha.keshavsingh.in/">3D Katha Cinema</a>
-        <a href="https://panchang.keshavsingh.in/">Hindu Panchang</a>
+        <a href="https://keshavsingh.in/" target="_blank" rel="noopener">Keshav Hub</a>
+        <a href="https://github.com/keshavsingh3197/keshav-games" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://www.youtube.com/@keshavsinghworld" target="_blank" rel="noopener">YouTube</a>
+        <a href="/skills/build-arcade-game-SKILL.md" download="build-arcade-game-SKILL.md">Download AI Skill</a>
       </div>
     </div>
   </footer>
