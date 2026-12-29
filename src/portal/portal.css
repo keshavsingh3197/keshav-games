@@ -333,6 +333,11 @@ body {
 .btn-outline:hover { border-color: var(--cyan); background: rgba(34, 211, 238, 0.14); }
 
 .btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
   background: transparent;
   border: 1px dashed rgba(255, 255, 255, 0.25);
   color: var(--muted);
