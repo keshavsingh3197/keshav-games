@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 5178 --host 127.0.0.1",
-    "build": "vite build",
+    "validate": "node scripts/validate-catalog.mjs",
+    "build": "npm run validate && vite build",
     "preview": "vite preview --port 5178 --host 127.0.0.1"
   },
   "dependencies": {

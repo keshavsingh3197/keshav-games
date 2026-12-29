@@ -518,12 +518,28 @@ function updateCamera(rawDt, simDt) {
 // --- Main Animation Loop ---
 setupGrid(true);
 
-let prevTime = performance.now();
-function animate(now) {
-  requestAnimationFrame(animate);
-  const rawDt = Math.min(0.05, (now - prevTime) / 1000);
-  prevTime = now;
+const urlParams = new URLSearchParams(window.location.search);
+const isCaptureDemo = urlParams.get('demo') === '1';
 
+function computeDemoInput() {
+  if (!player) return { throttle: 0, brake: 0, left: 0, right: 0, drift: false, nitro: false };
+  const look = track.getPointAtDistance(player.trackS + 26, Math.sin(raceTime * 0.45) * 2.4);
+  const dx = look.pos.x - player.pos.x;
+  const dz = look.pos.z - player.pos.z;
+  const desired = Math.atan2(dx, dz);
+  let diff = desired - player.heading;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  while (diff < -Math.PI) diff += Math.PI * 2;
+
+  const left = diff > 0.04 ? Math.min(1, diff * 2.2) : 0;
+  const right = diff < -0.04 ? Math.min(1, -diff * 2.2) : 0;
+  // Stylish Spacebar drift through curves & cyan Nitro bursts on straightaways!
+  const drift = player.speed > 34 && (Math.abs(diff) > 0.16 || (raceTime % 9.5 > 4.2 && raceTime % 9.5 < 6.4 && Math.abs(diff) > 0.06));
+  const nitro = !drift && player.speed > 26 && player.nitro > 18 && (raceTime % 9.5 > 6.8 || raceTime < 3.6);
+  return { throttle: 1, brake: 0, left, right, drift, nitro };
+}
+
+function tickFrame(rawDt) {
   // Slow-mo time dilation smoothing
   if (slowMoTimer > 0) {
     slowMoTimer = Math.max(0, slowMoTimer - rawDt);
@@ -536,7 +552,7 @@ function animate(now) {
   }
 
   const simDt = rawDt * timeScale;
-  const input = readInput();
+  const input = isCaptureDemo ? computeDemoInput() : readInput();
 
   if (gameState === 'countdown') {
     countdownTimer -= rawDt;
@@ -610,7 +626,6 @@ function animate(now) {
     });
     updateHud();
   } else if (gameState === 'finished') {
-    // Coast car smoothly on finish
     stepAiCar(player, null, track, particles, simDt);
     for (const r of racers) {
       if (!r.isPlayer) stepAiCar(r, player, track, particles, simDt);
@@ -633,4 +648,40 @@ function animate(now) {
   renderer.render(scene, camera);
 }
 
-requestAnimationFrame(animate);
+if (isCaptureDemo) {
+  // Deterministic 1280x720 autopilot demo capture hook for showcase videos
+  renderer.setPixelRatio(1);
+  renderer.setSize(1280, 720, false);
+  camera.aspect = 1280 / 720;
+  camera.updateProjectionMatrix();
+  window.__demoApi = {
+    startRace: () => {
+      titleOverlay.classList.add('hidden');
+      finishOverlay.classList.add('hidden');
+      hudElements.forEach((el) => el.classList.remove('hidden'));
+      document.getElementById('hud-top-right')?.classList.add('hidden');
+      setupGrid(true);
+      raceTime = 0;
+      gameMode = 'race';
+      gameState = 'racing';
+      centerBanner.classList.add('hidden');
+      track.setStartLights(4);
+      player.nitro = 85;
+      player.speed = 32; // Launch right into thrilling action!
+    },
+    setCamera: (m) => { camMode = m; },
+    step: (dt = 1 / 24) => {
+      tickFrame(dt);
+      return { kmh: Math.round(Math.abs(player.speed) * 3.6), drift: player.isDrifting, nitro: player.nitroActive };
+    }
+  };
+} else {
+  let prevTime = performance.now();
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const rawDt = Math.min(0.05, (now - prevTime) / 1000);
+    prevTime = now;
+    tickFrame(rawDt);
+  }
+  requestAnimationFrame(animate);
+}
